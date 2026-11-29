@@ -1176,7 +1176,8 @@ class Atable extends AFWObject
 
     public function getFormuleResult($attribute, $what = 'value')
     {
-        global $images;
+        $images = AfwThemeHelper::loadTheme();
+        list($yes, $no, $euh) = AfwLanguageHelper::translateYesNo($what);
         $objme = AfwSession::getUserConnected();
         $file_dir_name = dirname(__FILE__);
         $server_db_prefix = AfwSession::currentDBPrefix();
@@ -1273,7 +1274,7 @@ class Atable extends AFWObject
             case 'advise':
                 $this_disp = $this->getVal('atable_name');
                 $advise_html = '';
-                if ($this->isActive() and (!$this->_isEnum()))  //  1432 = BF_IF admin/qedit of atable
+                if ($this->isActive() and (!$this->sureIs("is_enum")))  //  1432 = BF_IF admin/qedit of atable
                 {
                     if (($objme) and ($objme->iCanDoBF(1432, "pag"))) {
                         $ext_anst_list = $this->get('ext_anst');
@@ -1319,11 +1320,12 @@ class Atable extends AFWObject
                 return $advise_html;
                 break;
             case 'is_enum':
-                return ($this->_isLookup() and (!$this->_isEntity())) ? 'Y' : 'N';
+                $return = ($this->_isLookup() and (!$this->_isEntity())) ? $yes : $no;
+                return $return;
                 break;
 
             case 'is_detail':
-                return ($this->isDetailTableForOthers()) ? 'Y' : 'N';
+                return ($this->isDetailTableForOthers()) ? $yes : $no;
                 break;
 
             case 'class_name':
@@ -1759,7 +1761,7 @@ class Atable extends AFWObject
             $indx_cols = array('lookup_code');
             $mandatory_indx_cols['lookup_code'] = true;
 
-            if (true)  // ($this->_isEnum())
+            if (true)  // ($this->sureIs("is_enum"))
             {
                 $loadAll_method = "public static function loadAll()
         {
@@ -3695,7 +3697,7 @@ CREATE TABLE IF NOT EXISTS $prefixed_db_name.`$haudit_table_name` (
 
         $field_exists_count = $af_tes->count();
         if ((!$this->ignore_initial_translation_fields) and ($field_exists_count == 0)) {
-            if ($this->_isEnum() or $this->_isLookup()) {
+            if ($this->sureIs("is_enum") or $this->_isLookup()) {
                 $display_field = $this->getVal('display_field');
                 $my_atable_name = $this->getVal('atable_name');
                 if (!$display_field)
@@ -3998,7 +4000,7 @@ CREATE TABLE IF NOT EXISTS $prefixed_db_name.`$haudit_table_name` (
                 $this->table_category = 'view';
             else
                 $this->table_category = 'vobj';
-        } elseif ($this->_isEnum())
+        } elseif ($this->sureIs("is_enum"))
             $this->table_category = 'enum';
         elseif ($this->_isLookup()) {
             // die("is lookup");
