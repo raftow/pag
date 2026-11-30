@@ -96,7 +96,8 @@ if ($_GET["action"]) {
                 list($user_connected, $user_not_connected_reason, $info, $login_dbg[]) = UfwLoginUtilities::ldap_login($user_name_c, $pwd_c);
 
                 if (!$user_connected) {
-                        echo "<br>\nconf_test failed to make ldap connection with " . $user_name_c . " with following report";
+                        echo "<br>\n Failed to make ldap connection with " . $user_name_c . " with following report :";
+                        echo "<br>\n $user_not_connected_reason : $info <br>\n ";
                         echo implode("<br><div class='error'>\n", $login_dbg);
                         echo "<br></div>";
                         $login_dbg = [];
